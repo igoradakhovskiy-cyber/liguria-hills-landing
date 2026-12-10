@@ -6,8 +6,8 @@
 <title>Liguria Hills Residence, апартаменти з видом на море над Фінале-Лігуре</title>
 <meta name="description" content="Двадцять сучасних апартаментів у пʼяти віллах на приватному пагорбі над Фінале-Лігуре, з терасами, приватними садами та видом на море. Першу чергу збудовано; апартаменти від 149 000 €.">
 <link rel="canonical" href="https://liguria-hills.it/uk">
-<link rel="alternate" hreflang="it" href="https://liguria-hills.it/it">
-<link rel="alternate" hreflang="en" href="https://liguria-hills.it/">
+<link rel="alternate" hreflang="it" href="https://liguria-hills.it/">
+<link rel="alternate" hreflang="en" href="https://liguria-hills.it/en">
 <link rel="alternate" hreflang="de" href="https://liguria-hills.it/de">
 <link rel="alternate" hreflang="uk" href="https://liguria-hills.it/uk">
 <link rel="alternate" hreflang="x-default" href="https://liguria-hills.it/">
@@ -17,7 +17,7 @@
 <link rel="preload" as="image" href="img/hero-mobile.webp" media="(max-width: 40rem)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="img/hero-2000.webp 2000w, img/hero-3200.webp 3200w" imagesizes="100vw" media="(min-width: 40.0625rem)" fetchpriority="high">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=ca376825">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -39,10 +39,10 @@
       <details class="langs">
         <summary aria-label="Мова: українська"><span data-lang-current>UK</span><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
         <ul translate="no">
-          <li><a href="it.html" hreflang="it" lang="it" data-lang="it">Italiano</a></li>
-          <li><a href="index.html" hreflang="en" lang="en" data-lang="en">English</a></li>
-          <li><a href="de.html" hreflang="de" lang="de" data-lang="de">Deutsch</a></li>
-          <li><a href="uk.html" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">Українська</a></li>
+          <li><a href="/" hreflang="it" lang="it" data-lang="it">Italiano</a></li>
+          <li><a href="/en" hreflang="en" lang="en" data-lang="en">English</a></li>
+          <li><a href="/de" hreflang="de" lang="de" data-lang="de">Deutsch</a></li>
+          <li><a href="/uk" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">Українська</a></li>
         </ul>
       </details>
       <details class="nav__menu">
@@ -676,7 +676,7 @@
     </div>
 
     <form class="leadcard" id="lead-form" data-endpoint="" data-source="contact" novalidate>
-      <div class="lf-hp" aria-hidden="true"><input type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
+      <div class="lf-hp" aria-hidden="true" inert style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><input type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
       <div class="leadcard__body">
       <h3>Отримати брошуру</h3>
       <p class="leadcard__sub">Ціни, планування та наявність. Відповідаємо протягом робочого дня.</p>
@@ -762,7 +762,7 @@
     <input type="hidden" name="unit" value="" data-f="unit">
     <input type="hidden" name="intent" value="brochure" data-f="intent">
     <input type="hidden" name="source" value="" data-f="source">
-    <div class="lf-hp" aria-hidden="true"><input type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
+    <div class="lf-hp" aria-hidden="true" inert style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><input type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
     <div class="leadcard__body">
       <h3 id="lm-title" data-f="title">Отримати брошуру</h3>
       <p class="leadcard__sub" data-f="sub">Ціни, планування та наявність. Відповідаємо протягом робочого дня.</p>
@@ -795,7 +795,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInputWithUtils.min.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=ad255451" defer></script>
 <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 </body>
