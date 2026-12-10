@@ -266,7 +266,8 @@
       img.alt = src ? src.alt : '';
       if (src) { img.width = src.getAttribute('width'); img.height = src.getAttribute('height'); }
       cap.textContent = (a.querySelector('figcaption') || {}).textContent || '';
-      if (!dlg.open) dlg.showModal();
+      // focus the dialog itself, not the first button, so no focus ring shows on a tap
+      if (!dlg.open) { dlg.showModal(); dlg.focus({ preventScroll: true }); }
     };
     links.forEach((a, n) => a.addEventListener('click', (e) => { e.preventDefault(); open(n); }));
     dlg.addEventListener('click', (e) => {
@@ -278,6 +279,18 @@
       if (e.key === 'ArrowRight') open(i + 1);
       if (e.key === 'ArrowLeft') open(i - 1);
     });
+    // swipe left / right on the photo to flip through the gallery
+    let x0 = null, y0 = 0;
+    frame.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    frame.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) open(i + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   /* ---------- tabs: seasons and the map categories ---------- */

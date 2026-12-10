@@ -262,10 +262,12 @@ strong, b { font-weight: 700; color: var(--color-ink); }
 .rail-note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 
 .lightbox { width: min(100% - 2 * var(--space-md), 1280px); max-height: calc(100svh - 2 * var(--space-md)); padding: 0; border: 0; background: var(--color-paper-2); color: var(--color-ink); }
+.lightbox:focus { outline: none; }
 .lightbox::backdrop { background: color-mix(in oklab, hsl(216 32% 16%) 88%, transparent); }
 .lightbox__frame img { display: block; width: 100%; height: auto; max-height: calc(100svh - 160px); object-fit: contain; background: var(--color-paper-2); }
-.lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); }
-.lightbox__bar p { font-size: var(--text-sm); color: var(--color-ink-2); }
+.lightbox__frame { touch-action: pan-y pinch-zoom; }
+.lightbox__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-md); padding: var(--space-sm) var(--space-md); }
+.lightbox__bar p { flex: 1 1 16rem; min-width: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
 .lightbox__btns { display: flex; gap: var(--space-xs); }
 
 /* ---------- why (rows) ---------- */
@@ -557,6 +559,12 @@ body.is-modal { overflow: hidden; }
   .garage-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reasons { grid-template-columns: minmax(0, 1fr); }
   .unit__facts { grid-template-columns: minmax(0, 1fr); }
+  .lightbox { width: calc(100% - 2 * var(--space-sm)); max-width: none; max-height: calc(100svh - 2 * var(--space-sm)); }
+  .lightbox__frame img { max-height: calc(100svh - 200px); }
+  .lightbox__bar { flex-direction: column; align-items: stretch; padding: var(--space-sm); }
+  .lightbox__bar p { flex: none; }
+  .lightbox__btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lightbox__btns .btn { padding: 0 var(--space-2xs); }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn, .chip, .tab, .pin, .link, .unit > summary, .u-toggle, .pinned__stage > img, .lf-field input, .lf-field select, .leadmodal__close, .langs > summary, .langs > summary svg { transition: none; }
