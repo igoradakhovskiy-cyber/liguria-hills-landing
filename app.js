@@ -10,10 +10,15 @@
    * forms honest: without a backend they send nothing and say so.
    * Leads go to HubSpot through its public Forms API (no secret key in the
    * page): a legacy-editor form with the fields firstname, lastname, email,
-   * phone, message. Supabase (the old site's "submit_lead" + n8n) is optional;
-   * if both are filled in, every lead goes to both.
+   * phone, message. Since 10.12.2026 every lead also goes to the developer's
+   * own CRM (Kappa), straight from the browser with no key: that endpoint only
+   * accepts pages served from liguria-hills.it and www.liguria-hills.it.
+   * HubSpot stays on for a week or two of overlap, then goes. Supabase (the
+   * old site's "submit_lead" + n8n) is optional. Every filled-in destination
+   * gets every lead.
    * ------------------------------------------------------------- */
   const CONFIG = {
+    kappaFormUrl: 'https://crm.kappamontaggi.it/api/public/forms/EEf5RtQXS4H_xCSpD8I1EvG9', // Kappa CRM public form (POST JSON, no key)
     hubspotPortalId: '148817296',                            // Hub ID (Kappa Group, EU data centre)
     hubspotFormId: '1db535fd-8033-466a-affb-3c2b82c26e9e',   // legacy form "Sito Liguria Hills" with the 13 fields
     hubspotRegion: 'eu1',       // 'eu1' if HubSpot opens at app-eu1.hubspot.com, else empty
@@ -386,8 +391,19 @@
   const forms = $$('form.leadcard');
   const hubspotOn = Boolean(CONFIG.hubspotPortalId && CONFIG.hubspotFormId);
   const supabaseOn = Boolean(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
-  const configured = hubspotOn || supabaseOn;
-  forms.forEach((f) => { f.dataset.endpoint = [hubspotOn && 'hubspot', supabaseOn && 'supabase:submit_lead'].filter(Boolean).join(' '); });
+  const kappaOn = Boolean(CONFIG.kappaFormUrl);
+  const configured = hubspotOn || supabaseOn || kappaOn;
+  forms.forEach((f) => { f.dataset.endpoint = [kappaOn && 'kappa', hubspotOn && 'hubspot', supabaseOn && 'supabase:submit_lead'].filter(Boolean).join(' '); });
+  // anti-spam for the Kappa CRM: when the visitor first saw the form (a bot submits at once)
+  const PAGE_START = Date.now();
+  const markShown = (f) => { if (!f.dataset.startedAt) f.dataset.startedAt = String(Date.now()); };
+  forms.forEach((f) => f.addEventListener('focusin', () => markShown(f)));
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { markShown(en.target); seen.unobserve(en.target); }
+    }));
+    forms.forEach((f) => { if (!f.closest('dialog')) seen.observe(f); });
+  }
   // A local copy never loads the trackers; every other host loads the pixel on page load.
   const LOCAL_HOST = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const PAGES_HOST = /\.github\.io$/.test(location.hostname);
@@ -495,16 +511,53 @@
     throw new Error('HubSpot: gave up after retries');
   }
 
+  /* Kappa CRM (the developer's own, replacing HubSpot): one JSON POST from the
+   * browser. It answers { ok: true } when it took the lead. Its languages are
+   * it, en, de; the Ukrainian page sends "en" plus siteLanguage "uk". */
+  const KAPPA_LANGS = ['it', 'en', 'de'];
+  async function postKappa(p, form, consentText) {
+    const q = new URLSearchParams(location.search);
+    const trap = form.querySelector('input[name="website"]');
+    const body = {
+      name: p._name, email: p._email, phone: p._phone,
+      message: leadNote(p),
+      language: KAPPA_LANGS.includes(p._locale) ? p._locale : 'en',
+      pageUrl: location.href.slice(0, 2000),
+      consent: { given: Boolean(p._consent), text: consentText.slice(0, 1000) },
+      marketingConsent: Boolean(p._marketing_consent),
+      startedAt: Number(form.dataset.startedAt) || PAGE_START,
+      website: trap ? trap.value : '',
+    };
+    if (p._unit_id) body.product = p._unit_id;
+    if (p._intent) body.request = p._intent;
+    if (body.language !== p._locale) body.siteLanguage = p._locale;
+    UTM_KEYS.forEach((k) => { if (q.get(k)) body[k] = q.get(k).slice(0, 250); });
+    if (q.get('fbclid')) body.fbclid = q.get('fbclid').slice(0, 500);
+    // never keep the visitor waiting on this one for long
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const r = await fetch(CONFIG.kappaFormUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+      const info = await r.json().catch(() => ({}));
+      if (!r.ok || !info || info.ok !== true) throw new Error('Kappa CRM ' + r.status + ' ' + JSON.stringify(info).slice(0, 300));
+      return '';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function newLeadId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
-  // every configured destination gets the lead; it counts as sent if at least one accepted it
+  // every configured destination gets the lead; it counts as sent if at least one accepted it,
+  // so a failure of one CRM never stops the visitor
   async function sendLead(p, form) {
     const labelText = (name) => { const l = form.querySelector('input[name="' + name + '"]'); const lab = l && l.closest('label'); return lab ? lab.textContent.replace(/\s+/g, ' ').replace(/^\*\s*/, '').trim() : ''; };
     const consentText = labelText('consent');
     const marketingText = labelText('marketing');
     const jobs = [];
+    if (kappaOn) jobs.push(postKappa(p, form, consentText));
     if (hubspotOn) jobs.push(postHubspot(p, consentText, marketingText));
     if (supabaseOn) jobs.push(postLead(p));
     const res = await Promise.allSettled(jobs);
@@ -651,6 +704,7 @@
     $('[data-f="unit"]', mform).value = unit;
     $('[data-f="intent"]', mform).value = kind === 'unit' ? 'apartment' : kind;
     $('[data-f="source"]', mform).value = unit ? 'unit-' + unit : (a.dataset.source || kind);
+    mform.dataset.startedAt = String(Date.now());
     const line = $('[data-f="unitline"]', mform);
     if (unit && a.dataset.unitSum) {
       line.innerHTML = '';
